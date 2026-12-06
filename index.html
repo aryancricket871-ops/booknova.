@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FBC21A">
+<title>BookNova</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.0/dist/umd/supabase.js"></script>
+<style>
+:root{--bg:#F3EEE3;--card:#FFFEFA;--ink:#2A2118;--mut:#6B6152;--line:#F3E3A0;--gold:#D9A800;--chip:#FFF6D6}
+:root[data-theme=dark]{--bg:#17130C;--card:#241E12;--ink:#FFF6DC;--mut:#B8AA88;--line:#4A3D17;--chip:#33290F}
+.top{color:#2A2118}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:800 18px/1.4 Nunito,system-ui,sans-serif;padding:env(safe-area-inset-top) 0 140px;max-width:760px;margin-inline:auto}
+a{color:inherit;text-decoration:none}
+.top{display:flex;gap:10px;align-items:center;padding:14px 14px 18px;background:linear-gradient(#FFD83A,#FBC21A);border-bottom:5px solid var(--gold);border-radius:0 0 34px 34px}
+.logo{width:46px;height:46px;border-radius:50%;background:#1b140a;color:#FFD83A;display:grid;place-items:center;font:900 26px Georgia,serif;font-style:italic;border:3px solid #E8B400}
+.sp{flex:1;font-size:20px;font-weight:900}
+.wrap{padding:16px}
+.ib{width:50px;height:50px;flex:none;border-radius:17px;border:0;border-bottom:4px solid #D9C9A0;background:#FFF8E0;font-size:21px;cursor:pointer;display:grid;place-items:center}
+.av{width:58px;height:58px;flex:none;border-radius:50%;background:linear-gradient(#FFDB45,#FBC21A);border:4px solid #fff;box-shadow:0 0 0 2px #E8B400;display:grid;place-items:center;font:900 28px Nunito,sans-serif}
+.pav{width:64px;height:64px;flex:none;border-radius:50%;background:linear-gradient(#FFDB45,#FBC21A);border-bottom:4px solid var(--gold);display:grid;place-items:center;font-size:30px}
+.pill{display:inline-block;background:var(--card);border:2px solid var(--line);border-radius:99px;padding:10px 22px;font-size:17px;color:var(--mut);margin-bottom:6px}
+.btn{display:inline-block;border:0;border-bottom:5px solid #C99A00;border-radius:20px;background:linear-gradient(#FFDB45,#FBC21A);color:#2A2118;font:900 18px Nunito,sans-serif;padding:14px 24px;cursor:pointer;text-align:center}
+.btn:active{transform:translateY(3px);border-bottom-width:2px}
+.btn:disabled{opacity:.5}
+.sm{font-size:15px;padding:10px 16px;border-bottom-width:4px;border-radius:16px}
+.g{background:var(--chip);border-bottom-color:var(--line)}
+.r{background:#FF9C8E;border-bottom-color:#C0392B}
+.w{background:#7FE79C;border-bottom-color:#2E9E55}
+.card{background:var(--card);border:2px solid var(--line);border-bottom:6px solid var(--gold);border-radius:28px;padding:18px;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.grid .card{margin:0}
+h1{font-size:46px;line-height:1.1;margin:18px 0 6px;font-weight:900}
+h2{font-size:25px;margin:26px 0 12px;font-weight:900}
+.mut{color:var(--mut);font-weight:700}
+.promo{background:#FFF1B8;border:2px solid var(--line);border-bottom:5px solid #E6D283;border-radius:26px;padding:12px 16px;margin:14px 0 8px;display:flex;gap:12px;align-items:center}
+.promo small{display:block;color:var(--mut);font-weight:700}
+.tile{width:50px;height:50px;border-radius:16px;background:linear-gradient(#FFDB45,#FBC21A);border-bottom:4px solid var(--gold);display:grid;place-items:center;font-size:22px;margin-bottom:10px}
+.num{font-size:36px;font-weight:900;line-height:1}
+.row{display:flex;gap:12px;overflow-x:auto;padding:4px 2px 12px;scrollbar-width:none}.row>*{flex:0 0 auto}
+.cv{width:100%;aspect-ratio:3/4;border-radius:18px;padding:14px;display:flex;flex-direction:column;justify-content:space-between;color:#fff;border-bottom:6px solid rgba(0,0,0,.25);object-fit:cover}
+.cv small{font-size:11px;opacity:.8}.cv b{font-size:20px;line-height:1.15}.cv i{font-style:normal;font-size:12px;background:rgba(255,255,255,.22);align-self:flex-start;padding:3px 10px;border-radius:99px}
+.bk{width:168px;padding:12px;display:block}.grid .bk{width:auto}
+.bk h3{font-size:16px;margin:10px 0 2px;line-height:1.2}
+.pr{font-size:20px;font-weight:900}.mrp{text-decoration:line-through;color:var(--mut);font-size:14px;margin-left:6px}
+.off{background:#2A2118;color:#FFD83A;border-radius:10px;padding:2px 8px;font-size:12px;margin-left:6px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 0 10px;scrollbar-width:none}
+.chip{border:0;border-bottom:4px solid var(--line);background:var(--chip);color:var(--ink);padding:9px 16px;border-radius:99px;font:800 15px Nunito,sans-serif;white-space:nowrap;cursor:pointer;display:inline-block}
+.chip.on{background:linear-gradient(#FFDB45,#FBC21A);border-bottom-color:var(--gold)}
+input,select,textarea{width:100%;font:700 17px Nunito,sans-serif;padding:14px 16px;border-radius:18px;border:2px solid var(--line);background:var(--card);color:var(--ink);margin:6px 0 12px}
+input[type=checkbox]{width:20px;height:20px;margin:0 6px 0 0}
+label{font-size:14px;color:var(--mut)}
+details{border-bottom:2px solid var(--line);padding:12px 0}summary{cursor:pointer;font-weight:900}details p{margin:8px 0 0;color:var(--mut);font-weight:700}
+.nav{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));max-width:736px;margin-inline:auto;background:var(--card);border:2px solid var(--line);border-bottom:6px solid var(--line);border-radius:32px;display:flex;justify-content:space-around;padding:10px 4px;z-index:5;box-shadow:0 8px 24px rgba(0,0,0,.12)}
+.nav a{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;color:var(--mut);cursor:pointer}
+.nav a span{width:48px;height:44px;border-radius:16px;background:var(--chip);border-bottom:4px solid var(--line);display:grid;place-items:center;font-size:20px}
+.nav a.on{color:var(--ink)}.nav a.on span{background:linear-gradient(#FFB52E,#F08A00);border-bottom-color:#B86800;box-shadow:0 0 0 3px #FFD83A}
+.sh{position:fixed;inset:0;background:rgba(20,14,4,.55);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sh>div{background:var(--bg);width:100%;max-width:760px;max-height:92%;overflow:auto;border-radius:32px 32px 0 0;padding:20px 18px calc(24px + env(safe-area-inset-bottom));border-top:5px solid #FBC21A}
+.st{display:inline-block;padding:4px 12px;border-radius:99px;font-size:13px;background:var(--chip);border-bottom:3px solid var(--line)}
+.st.pending_verification{background:#FFE08A}.st.approved{background:#B8F0C8}.st.rejected{background:#FFC2BA}.st.delivered{background:#C9DDFF}
+.bar{height:12px;border-radius:9px;background:linear-gradient(#FFDB45,#FBC21A);border-bottom:3px solid var(--gold);margin-top:4px}
+.toast{position:fixed;top:calc(14px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:#2A2118;color:#FFD83A;padding:12px 20px;border-radius:99px;z-index:30;max-width:90%}
+.qr{width:200px;height:200px;object-fit:contain;display:block;margin:10px auto;border-radius:18px}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.rv{width:240px;white-space:normal}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+/* ====== 1. PASTE YOUR SUPABASE VALUES HERE (Project Settings > API) ====== */
+const SB_URL = 'https://xfjkkkilmrbnbkybsttl.supabase.co';
+const SB_KEY = 'sb_publishable_ycquP4nFOwhQuyLU7si3qQ_YxRbHtNB';
+/* ======================================================================== */
+const CFG_OK = !SB_URL.startsWith('PASTE') && !SB_KEY.startsWith('PASTE') && !!window.supabase;
+const sb = CFG_OK ? window.supabase.createClient(SB_URL, SB_KEY) : null;
+const $ = s => document.querySelector(s);
+const E = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const inr = n => '₹' + Number(n || 0).toLocaleString('en-IN');
+const fp = b => Math.round(b.price * (100 - b.discount_percent) / 100);
+const pu = (bk, p) => p ? sb.storage.from(bk).getPublicUrl(p).data.publicUrl : '';
+const sn = n => n.replace(/[^\w.-]/g, '_');
+const wn = n => { n = (n || '').replace(/\D/g, ''); return n.length == 10 ? '91' + n : n };
+const COL = ['#2B2D42', '#B5651D', '#1F6F5C', '#7B2D5B', '#2D5BA8', '#8A3B2E'];
+const LB = { awaiting_payment: 'Awaiting payment', pending_verification: 'Pending verification', approved: 'Approved', rejected: 'Rejected', delivered: 'Delivered' };
+const app = h => { $('#app').innerHTML = h };
+const toast = m => { const t = document.createElement('div'); t.className = 'toast'; t.textContent = m; document.body.appendChild(t); setTimeout(() => t.remove(), 2600) };
+const IS_ADMIN = location.pathname.replace(/\/+$/, '').endsWith('/admin');
+let B = [], C = { payment: {}, banner: {}, contact: {}, categories: [] }, F = { q: '', c: 'All', l: 'All' };
+
+/* ---------- shared UI ---------- */
+const hd = (t, right = '') => IS_ADMIN || right ? `<div class="top"><a class="logo" href="#">B</a><div class="sp">${t}</div>${right}</div>`
+  : `<div class="top"><a class="logo" href="#home">B</a><div style="flex:1"></div><a class="av" href="#home">B</a><a class="ib" href="#store">🔎</a><button class="ib" onclick="theme()">🌙</button><a class="ib" href="#faq">❓</a></div>`;
+function theme() { const d = document.documentElement; d.dataset.theme = d.dataset.theme == 'dark' ? 'light' : 'dark' }
+const cover = b => pu('covers', b.cover_path)
+  ? `<img class="cv" src="${pu('covers', b.cover_path)}" alt="${E(b.title)}">`
+  : `<div class="cv" style="background:${COL[b.title.length % 6]}"><small>BOOKNOVA</small><b>${E(b.title)}</b><i>${E(b.language)}</i></div>`;
+const price = b => `<span class="pr">${inr(fp(b))}</span>` + (b.discount_percent > 0 ? `<span class="mrp">${inr(b.price)}</span><span class="off">${b.discount_percent}% off</span>` : '');
+const card = b => `<a class="card bk" href="#book-${b.id}">${cover(b)}<h3>${E(b.title)}</h3>${price(b)}</a>`;
+const sheet = h => { let s = $('#sh'); if (!s) { s = document.createElement('div'); s.id = 'sh'; s.className = 'sh'; document.body.appendChild(s) } s.innerHTML = '<div>' + h + '</div>' };
+const closeS = () => { const s = $('#sh'); if (s) s.remove() };
+const nav = a => { const wa = (C.contact.whatsapp || '').replace(/\D/g, ''); return `<div class="nav">
+<a class="${a == 'home' ? 'on' : ''}" href="#home"><span>🏠</span>Home</a><a class="${a == 'store' ? 'on' : ''}" href="#store"><span>📚</span>Store</a>
+<a href="#faq"><span>❓</span>FAQ</a><a href="https://wa.me/${wa}" target="_blank" rel="noopener"><span>💬</span>Chat</a></div>` };
+
+/* ---------- customer pages ---------- */
+function home() {
+  const fe = B.filter(b => b.featured), be = B.filter(b => b.bestseller);
+  return hd('BookNova') + `<div class="wrap"><div class="promo"><div class="pav">📚</div><div style="min-width:0">${E(C.banner.title)}<small>${E(C.banner.subtitle)}</small></div></div><div style="text-align:center"><a class="pill" href="https://wa.me/${(C.contact.whatsapp || '').replace(/\D/g, '')}" target="_blank" rel="noopener">Chat with BookNova 💬</a></div>
+<h1>Hi Reader</h1><p class="mut" style="font-size:24px;margin:0 0 22px">Here is what’s new in your ebook library.</p><a class="btn" href="#store">＋ Browse ebooks</a>
+<div class="grid" style="margin-top:22px"><div class="card"><div class="tile">📘</div><div class="num">${B.length}</div><div class="mut">Ebooks live</div></div><div class="card"><div class="tile">⚡</div><div class="num">5 min</div><div class="mut">WhatsApp delivery</div></div></div>
+<h2>Featured ebooks</h2><div class="row">${fe.map(card).join('') || '<p class="mut">Nothing here yet.</p>'}</div>
+<h2>Bestselling</h2><div class="row">${be.map(card).join('') || '<p class="mut">Nothing here yet.</p>'}</div>
+<h2>Why choose us</h2>${[['🔒', 'No account needed', 'Order with just your name and WhatsApp number.'], ['✅', 'Checked by a person', 'Every payment is verified by hand before delivery.'], ['📲', 'PDF on WhatsApp', 'Your ebook arrives straight in your chat.']].map(x => `<div class="card" style="display:flex;gap:14px"><div class="tile" style="flex:none">${x[0]}</div><div><b>${x[1]}</b><div class="mut">${x[2]}</div></div></div>`).join('')}
+<h2>Customer reviews</h2><div class="row">${[['Riya S.', 'Clear and simple. I started my SIP the same week.'], ['Aman K.', 'हिंदी वाली बुक बहुत आसान है, पैसे वसूल।'], ['Neha P.', 'Got the PDF on WhatsApp within minutes.']].map(x => `<div class="card rv"><div>⭐⭐⭐⭐⭐</div><p style="margin:8px 0">${x[1]}</p><b>${x[0]}</b></div>`).join('')}</div>
+<h2 id="faq">FAQ</h2><div class="card">${[['How do I get my ebook?', 'After we verify your payment, we send the PDF to your WhatsApp number.'], ['Do I need an account?', 'No. There is no signup or login for customers.'], ['How long does verification take?', 'Usually within a few hours. Message us on WhatsApp if you need help.'], ['What if my payment is rejected?', 'We tell you the reason on WhatsApp so you can fix it and pay again.']].map(x => `<details><summary>${x[0]}</summary><p>${x[1]}</p></details>`).join('')}</div>
+<p class="mut" style="text-align:center;margin-top:26px">© BookNova · ${E(C.contact.email)} · WhatsApp ${E(C.contact.whatsapp)}</p></div>` + nav('home');
+}
+const filt = () => B.filter(b => (F.c == 'All' || b.category == F.c) && (F.l == 'All' || b.language == F.l) && b.title.toLowerCase().includes(F.q.toLowerCase()));
+const gridH = () => { const l = filt(); return l.length ? l.map(card).join('') : '<div class="card" style="grid-column:1/-1">No ebooks match. Clear the filters or try another word.</div>' };
+function store() {
+  const cats = ['All', ...new Set(B.map(b => b.category).filter(Boolean))];
+  return hd('Ebook store') + `<div class="wrap"><input placeholder="Search ebooks" value="${E(F.q)}" oninput="F.q=this.value;$('#gr').innerHTML=gridH()">
+<div class="chips">${cats.map(c => `<button class="chip ${F.c == c ? 'on' : ''}" onclick="F.c='${E(c).replace(/'/g, '')}';route()">${E(c)}</button>`).join('')}</div>
+<div class="chips">${['All', 'English', 'Hindi'].map(l => `<button class="chip ${F.l == l ? 'on' : ''}" onclick="F.l='${l}';route()">${l}</button>`).join('')}</div><div id="gr" class="grid">${gridH()}</div></div>` + nav('store');
+}
+function detail(id) {
+  const b = B.find(x => x.id == id); if (!b) return store();
+  return hd('Ebook details') + `<div class="wrap"><a class="mut" href="#store">‹ Back to store</a><div style="max-width:260px;margin:14px auto">${cover(b)}</div>
+<h1 style="font-size:30px">${E(b.title)}</h1><div class="chips"><span class="chip">${E(b.language)}</span><span class="chip">${E(b.category)}</span><span class="chip">PDF</span></div><div style="margin:6px 0 14px">${price(b)}</div>
+<p class="mut" style="white-space:pre-line">${E(b.description)}</p>${(b.contents || []).length ? `<div class="card"><b>What’s inside</b>${b.contents.map(c => `<div style="padding:8px 0;border-bottom:2px solid var(--line)">✔ ${E(c)}</div>`).join('')}</div>` : ''}
+<button class="btn" style="width:100%" onclick="buy('${b.id}')">Buy now · ${inr(fp(b))}</button></div>` + nav('store');
+}
+function buy(id) {
+  const b = B.find(x => x.id == id);
+  sheet(`<h2 style="margin-top:0">Checkout</h2><label>Your name</label><input id="cn" placeholder="Full name"><label>WhatsApp number</label><input id="cw" inputmode="numeric" placeholder="10-digit mobile number"><label>Ebook</label><input value="${E(b.title)}" readonly><label>Price</label><input value="${inr(fp(b))}" readonly><label>Coupon code (optional)</label><input id="cc" placeholder="Enter code">
+<button class="btn" id="pb" style="width:100%" onclick="place('${id}')">Continue to payment</button><button class="btn g" style="width:100%;margin-top:12px" onclick="closeS()">Cancel</button>`);
+}
+async function place(id) {
+  const n = $('#cn').value.trim(), w = $('#cw').value.replace(/\D/g, '');
+  if (n.length < 2) return toast('Enter your name'); if (w.length < 10) return toast('Enter a valid WhatsApp number');
+  $('#pb').disabled = true;
+  const { data, error } = await sb.rpc('create_order', { p_name: n, p_whatsapp: w, p_ebook_id: id, p_coupon: $('#cc').value.trim() || null });
+  if (error) { $('#pb').disabled = false; return toast(error.message) }
+  pay(data);
+}
+function pay(o) {
+  const q = pu('site-assets', C.payment.qr_path);
+  sheet(`<h2 style="margin-top:0">Pay ${inr(o.amount)}</h2><div class="card"><div class="mut">Order ID</div><b style="font-size:22px">${E(o.id)}</b></div>
+<div class="card" style="text-align:center">${q ? `<img class="qr" src="${q}" alt="UPI QR">` : '<p class="mut">QR not added yet. Pay using the UPI ID.</p>'}<div class="mut">UPI ID</div><b style="font-size:22px;word-break:break-all">${E(C.payment.upi_id || '—')}</b><p class="mut">${E(C.payment.instructions)}</p></div>
+<label>Payment screenshot</label><input id="ps" type="file" accept="image/*"><label>UTR / transaction reference</label><input id="pu" placeholder="12-digit UTR">
+<button class="btn" id="sb" style="width:100%" onclick="sub('${o.id}')">Submit payment details</button><p class="mut" style="text-align:center;font-size:14px">Save your Order ID before closing.</p>`);
+}
+async function sub(id) {
+  const f = $('#ps').files[0], u = $('#pu').value.trim();
+  if (!f) return toast('Upload your payment screenshot'); if (!f.type.startsWith('image/')) return toast('Screenshot must be an image');
+  if (f.size > 5242880) return toast('Screenshot must be under 5 MB'); if (u.length < 6) return toast('Enter your UTR');
+  $('#sb').disabled = true; $('#sb').textContent = 'Uploading…';
+  const path = id + '/' + Date.now() + '-' + sn(f.name);
+  const up = await sb.storage.from('payment-proofs').upload(path, f, { contentType: f.type });
+  if (up.error) { $('#sb').disabled = false; return toast('Upload failed: ' + up.error.message) }
+  const { error } = await sb.rpc('submit_payment', { p_order_id: id, p_utr: u, p_path: path });
+  if (error) { $('#sb').disabled = false; return toast(error.message) }
+  sheet(`<div style="text-align:center"><div style="font-size:60px">⏳</div><h2>Pending verification</h2><p class="mut">Order ${E(id)} is submitted. We will check your payment and send the ebook on WhatsApp.</p><button class="btn" onclick="closeS();location.hash='home'">Back to home</button></div>`);
+}
+async function loadPublic() {
+  const [e, s] = await Promise.all([sb.from('ebooks').select('*').eq('published', true).order('created_at', { ascending: false }), sb.from('site_settings').select('*')]);
+  B = e.data || []; (s.data || []).forEach(r => C[r.key] = r.value);
+}
+function route() {
+  const h = (location.hash || '#home').slice(1);
+  app(h.startsWith('book-') ? detail(h.slice(5)) : h == 'store' ? store() : home());
+  if (h == 'faq') { const x = $('#faq'); x && x.scrollIntoView() }
+}
+
+/* ---------- admin ---------- */
+let A = { tab: 'dash' };
+const aNav = () => `<div class="nav">${[['dash', '📊', 'Stats'], ['ord', '🧾', 'Orders'], ['eb', '📚', 'Ebooks'], ['set', '⚙️', 'Settings']].map(x => `<a class="${A.tab == x[0] ? 'on' : ''}" onclick="A.tab='${x[0]}';admin()"><span>${x[1]}</span>${x[2]}</a>`).join('')}</div>`;
+async function out() { await sb.auth.signOut(); admin() }
+async function admin() {
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) return app(hd('Admin') + `<div class="wrap"><div class="card"><h2 style="margin-top:0">Admin sign in</h2><label>Username</label><input id="au" autocapitalize="off" autocomplete="username"><label>Password</label><input id="ap" type="password" autocomplete="current-password"><button class="btn" style="width:100%" onclick="login()">Sign in</button></div></div>`);
+  const { data: ok } = await sb.rpc('is_admin');
+  if (!ok) return app(hd('Admin') + `<div class="wrap"><div class="card">This account is not an admin.<br><br><button class="btn sm g" onclick="out()">Sign out</button></div></div>`);
+  if (session.user.user_metadata && session.user.user_metadata.must_change_password) return app(hd('Admin') + `<div class="wrap"><div class="card"><h2 style="margin-top:0">Set a new password</h2><p class="mut">Your temporary password must be changed first.</p><label>New password (10+ characters)</label><input id="n1" type="password"><label>Repeat new password</label><input id="n2" type="password"><button class="btn" style="width:100%" onclick="chgPw()">Save and continue</button></div></div>`);
+  const t = A.tab; let body = '<p class="mut">Loading…</p>';
+  app(hd('Admin', '<button class="btn sm g" onclick="out()">Sign out</button>') + `<div class="wrap" id="ab">${body}</div>` + aNav());
+  $('#ab').innerHTML = await (t == 'dash' ? aDash() : t == 'ord' ? aOrd() : t == 'eb' ? aEb() : aSet());
+}
+async function login() {
+  const { error } = await sb.auth.signInWithPassword({ email: $('#au').value.trim().toLowerCase() + '@booknova.app', password: $('#ap').value });
+  if (error) return toast('Wrong username or password'); admin();
+}
+async function chgPw() {
+  const a = $('#n1').value; if (a.length < 10) return toast('Use at least 10 characters'); if (a != $('#n2').value) return toast('Passwords do not match');
+  const { error } = await sb.auth.updateUser({ password: a, data: { must_change_password: false } });
+  if (error) return toast(error.message); toast('Password changed'); admin();
+}
+const grp = (rows, k) => { const m = {}; rows.forEach(r => { const x = k(r); m[x] = m[x] || { n: 0, v: 0 }; m[x].n++; m[x].v += r.amount }); return Object.entries(m) };
+const bars = (t, rows) => { const mx = Math.max(1, ...rows.map(r => r[1].v)); return `<h2>${t}</h2><div class="card">${rows.map(r => `<div style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;gap:8px"><span>${E(r[0])}</span><span>${inr(r[1].v)} · ${r[1].n}</span></div><div class="bar" style="width:${Math.max(4, r[1].v / mx * 100)}%"></div></div>`).join('') || '<span class="mut">No sales yet.</span>'}</div>` };
+async function aDash() {
+  const { data } = await sb.from('orders').select('id,amount,status,customer_name,ebook_title,created_at').order('created_at', { ascending: false });
+  const o = data || [], p = o.filter(x => x.status == 'approved' || x.status == 'delivered'), { count } = await sb.from('ebooks').select('id', { count: 'exact', head: true });
+  return `<div class="grid">${[['🧾', o.length, 'Total orders'], ['💰', inr(p.reduce((a, x) => a + x.amount, 0)), 'Total revenue'], ['⏳', o.filter(x => x.status == 'pending_verification').length, 'Pending payments'], ['✅', p.length, 'Approved payments'], ['📚', count || 0, 'Total ebooks']].map(x => `<div class="card"><div class="tile">${x[0]}</div><div class="num">${x[1]}</div><div class="mut">${x[2]}</div></div>`).join('')}</div>
+<h2>Recent orders</h2>${o.slice(0, 5).map(x => `<div class="card"><b>${E(x.customer_name)}</b> <span class="st ${x.status}">${LB[x.status]}</span><div class="mut">${E(x.ebook_title)} · ${inr(x.amount)}</div></div>`).join('') || '<div class="card mut">No orders yet.</div>'}
+${bars('Daily sales', grp(p, r => r.created_at.slice(0, 10)).slice(0, 14))}${bars('Monthly sales', grp(p, r => r.created_at.slice(0, 7)).slice(0, 12))}${bars('Ebook-wise sales', grp(p, r => r.ebook_title).sort((a, b) => b[1].v - a[1].v))}`;
+}
+async function aOrd() {
+  const { data } = await sb.from('orders').select('*, payment_submissions(*)').order('created_at', { ascending: false });
+  window.OR = data || [];
+  return OR.map(o => { const s = (o.payment_submissions || [])[0], m = encodeURIComponent(`Hi ${o.customer_name}, your payment for Order ${o.id} is verified. Your ebook "${o.ebook_title}" is being sent to you now. Thank you for choosing BookNova!`);
+    return `<div class="card"><div style="display:flex;justify-content:space-between;gap:8px"><b>${E(o.id)}</b><span class="st ${o.status}">${LB[o.status]}</span></div><div>${E(o.customer_name)} · ${E(o.whatsapp)}</div><div class="mut">${E(o.ebook_title)} · ${inr(o.amount)}${o.coupon ? ' · ' + E(o.coupon) : ''}</div><div class="mut">UTR: ${E(s ? s.utr : '—')}</div><div class="mut">${new Date(o.created_at).toLocaleString()}</div>${o.reject_reason ? `<div>Rejected: ${E(o.reject_reason)}</div>` : ''}
+<textarea id="nt${o.id}" rows="2" placeholder="Internal note" style="margin-top:12px">${E(o.admin_notes)}</textarea>${o.status == 'pending_verification' ? `<input id="rs${o.id}" placeholder="Rejection reason (needed to reject)">` : ''}
+<div class="acts">${s ? `<button class="btn sm g" onclick="shot('${o.id}')">View screenshot</button>` : ''}<button class="btn sm g" onclick="upd('${o.id}',{admin_notes:$('#nt${o.id}').value})">Save note</button>
+${o.status == 'pending_verification' ? `<button class="btn sm w" onclick="upd('${o.id}',{status:'approved',reject_reason:null})">Approve</button><button class="btn sm r" onclick="rej('${o.id}')">Reject</button>` : ''}
+${o.status == 'approved' || o.status == 'delivered' ? `<a class="btn sm w" target="_blank" rel="noopener" href="https://wa.me/${wn(o.whatsapp)}?text=${m}">Send on WhatsApp</a>` : ''}${o.status == 'approved' ? `<button class="btn sm" onclick="upd('${o.id}',{status:'delivered',delivered_at:new Date().toISOString()})">Mark delivered</button>` : ''}</div></div>` }).join('') || '<div class="card mut">No orders yet.</div>';
+}
+async function upd(id, p) { const { error } = await sb.from('orders').update(p).eq('id', id); if (error) return toast(error.message); toast('Saved'); admin() }
+function rej(id) { const r = $('#rs' + id).value.trim(); if (!r) return toast('Add a rejection reason first'); upd(id, { status: 'rejected', reject_reason: r }) }
+async function shot(id) { const s = OR.find(o => o.id == id).payment_submissions[0], { data, error } = await sb.storage.from('payment-proofs').createSignedUrl(s.screenshot_path, 300); if (error) return toast('Could not open screenshot'); window.open(data.signedUrl, '_blank', 'noopener') }
+let EB = [], EID = null;
+async function aEb() {
+  const { data } = await sb.from('ebooks').select('*').order('created_at', { ascending: false }); EB = data || [];
+  const cs = (await sb.from('site_settings').select('value').eq('key', 'categories').maybeSingle()).data;
+  return `<div class="card"><h2 style="margin:0 0 10px" id="eh">Add ebook</h2><label>Title</label><input id="et"><label>Description</label><textarea id="ed" rows="3"></textarea><label>Contents (one per line)</label><textarea id="ec" rows="3"></textarea>
+<div class="grid"><div><label>Price (₹)</label><input id="ep" inputmode="numeric"></div><div><label>Discount %</label><input id="edi" inputmode="numeric" value="0"></div><div><label>Language</label><select id="el"><option>English</option><option>Hindi</option></select></div><div><label>Category</label><input id="ek" list="cl"><datalist id="cl">${((cs && cs.value) || []).map(c => `<option value="${E(c)}">`).join('')}</datalist></div></div>
+<label>Cover image</label><input id="ecv" type="file" accept="image/*"><label>Ebook PDF (private)</label><input id="epf" type="file" accept="application/pdf">
+<div style="margin-bottom:12px"><label><input id="epb" type="checkbox" checked>Published</label> <label><input id="eft" type="checkbox">Featured</label> <label><input id="ebs" type="checkbox">Bestseller</label></div>
+<div class="acts"><button class="btn" id="esv" onclick="saveEb()">Add ebook</button><button class="btn g" onclick="admin()">Reset</button></div></div>
+${EB.map(b => `<div class="card"><b>${E(b.title)}</b><div class="mut">${b.language} · ${E(b.category)} · ${inr(fp(b))} (${b.discount_percent}% off) · ${b.published ? 'Published' : 'Hidden'}</div><div class="acts" style="margin-top:10px"><button class="btn sm g" onclick="editEb('${b.id}')">Edit</button><button class="btn sm g" onclick="tgl('${b.id}','published')">${b.published ? 'Unpublish' : 'Publish'}</button><button class="btn sm g" onclick="tgl('${b.id}','featured')">${b.featured ? 'Unfeature' : 'Feature'}</button><button class="btn sm g" onclick="tgl('${b.id}','bestseller')">${b.bestseller ? 'Not bestseller' : 'Bestseller'}</button><button class="btn sm g" onclick="pdfOpen('${b.id}')">Open PDF</button><button class="btn sm r" onclick="delEb('${b.id}')">Delete</button></div></div>`).join('')}`;
+}
+function editEb(id) {
+  const b = EB.find(x => x.id == id); EID = id;
+  $('#et').value = b.title; $('#ed').value = b.description || ''; $('#ec').value = (b.contents || []).join('\n'); $('#ep').value = b.price; $('#edi').value = b.discount_percent;
+  $('#el').value = b.language; $('#ek').value = b.category || ''; $('#epb').checked = b.published; $('#eft').checked = b.featured; $('#ebs').checked = b.bestseller;
+  $('#eh').textContent = 'Edit ebook'; $('#esv').textContent = 'Save changes'; scrollTo({ top: 0, behavior: 'smooth' });
+}
+async function saveEb() {
+  const t = $('#et').value.trim(), p = $('#ep').value;
+  if (!t || p === '') return toast('Enter a title and price');
+  const row = { title: t, description: $('#ed').value, contents: $('#ec').value.split('\n').map(x => x.trim()).filter(Boolean), price: +p, discount_percent: Math.min(90, +$('#edi').value || 0), language: $('#el').value, category: $('#ek').value.trim() || 'General', published: $('#epb').checked, featured: $('#eft').checked, bestseller: $('#ebs').checked };
+  $('#esv').disabled = true;
+  const cv = $('#ecv').files[0], pf = $('#epf').files[0];
+  if (cv) { const k = Date.now() + '-' + sn(cv.name), r = await sb.storage.from('covers').upload(k, cv, { contentType: cv.type }); if (r.error) { $('#esv').disabled = false; return toast('Cover upload failed: ' + r.error.message) } row.cover_path = k }
+  if (pf) { const k = Date.now() + '-' + sn(pf.name), r = await sb.storage.from('ebook-files').upload(k, pf, { contentType: 'application/pdf' }); if (r.error) { $('#esv').disabled = false; return toast('PDF upload failed: ' + r.error.message) } row.pdf_path = k }
+  const { error } = EID ? await sb.from('ebooks').update(row).eq('id', EID) : await sb.from('ebooks').insert(row);
+  if (error) { $('#esv').disabled = false; return toast(error.message) }
+  EID = null; toast('Saved'); admin();
+}
+async function tgl(id, k) { const b = EB.find(x => x.id == id); await sb.from('ebooks').update({ [k]: !b[k] }).eq('id', id); admin() }
+async function delEb(id) { if (!confirm('Delete this ebook? This cannot be undone.')) return; const { error } = await sb.from('ebooks').delete().eq('id', id); if (error) return toast(error.message); admin() }
+async function pdfOpen(id) { const b = EB.find(x => x.id == id); if (!b.pdf_path) return toast('No PDF uploaded'); const { data } = await sb.storage.from('ebook-files').createSignedUrl(b.pdf_path, 300); window.open(data.signedUrl, '_blank', 'noopener') }
+async function aSet() {
+  const { data } = await sb.from('site_settings').select('*'); const m = { payment: {}, banner: {}, contact: {}, categories: [], coupons: [] }; (data || []).forEach(r => m[r.key] = r.value); const q = pu('site-assets', m.payment.qr_path);
+  return `<div class="card"><h2 style="margin:0 0 10px">Payment settings</h2><label>UPI ID</label><input id="s1" value="${E(m.payment.upi_id)}"><label>QR code image</label>${q ? `<img class="qr" style="margin:0 0 8px" src="${q}">` : ''}<input id="sq" type="file" accept="image/*"><label>Payment instructions</label><textarea id="s2" rows="3">${E(m.payment.instructions)}</textarea>
+<h2 style="margin:18px 0 10px">Website settings</h2><label>Homepage banner title</label><input id="s3" value="${E(m.banner.title)}"><label>Homepage banner subtitle</label><input id="s4" value="${E(m.banner.subtitle)}"><label>WhatsApp number (with country code)</label><input id="s5" inputmode="numeric" value="${E(m.contact.whatsapp)}"><label>Contact email</label><input id="s6" value="${E(m.contact.email)}">
+<label>Categories (comma separated)</label><input id="s7" value="${E((m.categories || []).join(', '))}"><label>Coupons (CODE:percent, comma separated)</label><input id="s8" value="${E((m.coupons || []).map(c => c.code + ':' + c.percent).join(', '))}">
+<button class="btn" style="width:100%" onclick="saveSet('${E(m.payment.qr_path || '')}')">Save settings</button></div>`;
+}
+async function saveSet(oldQr) {
+  let qp = oldQr, f = $('#sq').files[0];
+  if (f) { qp = 'qr-' + Date.now() + '-' + sn(f.name); const r = await sb.storage.from('site-assets').upload(qp, f, { contentType: f.type }); if (r.error) return toast('QR upload failed: ' + r.error.message) }
+  const list = s => s.split(',').map(x => x.trim()).filter(Boolean);
+  const rows = [{ key: 'payment', value: { upi_id: $('#s1').value.trim(), qr_path: qp, instructions: $('#s2').value } }, { key: 'banner', value: { title: $('#s3').value, subtitle: $('#s4').value } }, { key: 'contact', value: { whatsapp: $('#s5').value.replace(/\D/g, ''), email: $('#s6').value.trim() } }, { key: 'categories', value: list($('#s7').value) }, { key: 'coupons', value: list($('#s8').value).map(x => { const p = x.split(':'); return { code: p[0].trim().toUpperCase(), percent: Math.min(90, Math.max(1, parseInt(p[1]) || 0)) } }) }];
+  const { error } = await sb.from('site_settings').upsert(rows); if (error) return toast(error.message); toast('Saved'); admin();
+}
+
+/* ---------- start ---------- */
+(async () => {
+  if (!CFG_OK) return app('<div class="wrap"><div class="card"><b>Setup needed</b><p class="mut">Open index.html and paste your Supabase URL and anon key at the top of the script. If you already did, check your internet connection and reload.</p></div></div>');
+  if (IS_ADMIN) { admin(); sb.auth.onAuthStateChange(ev => { if (ev == 'SIGNED_OUT') admin() }); return }
+  app(hd('BookNova') + '<div class="wrap mut">Loading…</div>');
+  await loadPublic(); route();
+  addEventListener('hashchange', () => { closeS(); route(); if (location.hash != '#faq') scrollTo(0, 0) });
+})();
+</script>
+</body>
+</html>
