@@ -93,6 +93,16 @@ details{border-bottom:2px solid var(--line);padding:12px 0}summary{cursor:pointe
 .mc .cv{padding:7px;border-bottom-width:3px;border-radius:10px}.mc .cv small,.mc .cv i{display:none}.mc .cv b{font-size:9px}
 .m0{left:0;transform:rotate(-12deg)}.m1{left:31px;transform:rotate(2deg);z-index:1;animation-delay:.7s}.m2{left:62px;transform:rotate(14deg);animation-delay:1.4s}
 @keyframes fl{50%{translate:0 -7px}}
+
+.steps3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.s3{background:var(--card);border:2px solid var(--line);border-bottom:5px solid var(--gold);border-radius:22px;padding:14px 8px;text-align:center;font-size:14px}
+.s3 .n{width:38px;height:38px;margin:0 auto 8px;border-radius:50%;background:linear-gradient(#FFDB45,#FBC21A);border-bottom:3px solid var(--gold);display:grid;place-items:center;font-size:18px;color:#2A2118}
+.s3 b{display:block;font-size:15px;line-height:1.2;margin-bottom:2px}.s3 .mut{font-size:12.5px;line-height:1.3}
+.sbar{position:relative}.sbar .ic{position:absolute;left:16px;top:21px;color:var(--mut)}.sbar input{padding-left:46px}
+.avs{width:34px;height:34px;border-radius:50%;background:linear-gradient(#FFDB45,#FBC21A);border-bottom:3px solid var(--gold);display:grid;place-items:center;color:#2A2118;font-size:16px}
+.mc2{width:58px;flex:none}.mc2 .cv{padding:5px;border-bottom-width:3px;border-radius:9px}.mc2 .cv b{font-size:7px}.mc2 .cv small,.mc2 .cv i{display:none}
+.rvl{opacity:0;transform:translateY(14px);transition:opacity .5s ease,transform .5s ease}.rvl.in{opacity:1;transform:none}
+.off{white-space:nowrap}.bk .off{display:inline-block;margin:4px 0 0}
 </style>
 </head>
 <body>
@@ -137,31 +147,31 @@ const cover = b => pu('covers', b.cover_path)
   : `<div class="cv" style="background:${COL[b.title.length % 6]}"><small>BOOKNOVA</small><b>${E(b.title)}</b><i>${E(b.language)}</i></div>`;
 const price = b => `<span class="pr">${inr(fp(b))}</span>` + (b.discount_percent > 0 ? `<span class="mrp">${inr(b.price)}</span><span class="off">${b.discount_percent}% off</span>` : '');
 const rib = b => { const t = b.bestseller ? 'Bestseller' : b.featured ? 'Featured' : b.discount_percent >= 50 ? 'Hot deal' : ''; return t ? `<div class="rib">${t}</div>` : '' };
-const card = b => `<a class="card bk fade" href="#book-${b.id}"><div class="cvw">${rib(b)}${cover(b)}</div><h3>${E(b.title)}</h3>${price(b)}</a>`;
+const card = b => `<a class="card bk fade" href="#book-${b.id}"><div class="cvw">${rib(b)}${cover(b)}</div><h3>${E(b.title)}</h3><div class="mut" style="font-size:13px;margin-bottom:4px">${E(b.language)} · PDF</div>${price(b)}</a>`;
 const sheet = h => { let s = $('#sh'); if (!s) { s = document.createElement('div'); s.id = 'sh'; s.className = 'sh'; document.body.appendChild(s) } s.innerHTML = '<div>' + h + '</div>' };
 const closeS = () => { const s = $('#sh'); if (s) s.remove() };
 const nav = a => { const wa = ownerWa(); return `<div class="nav">
 <a class="${a == 'home' ? 'on' : ''}" href="#home"><span>${ic('home')}</span>Home</a><a class="${a == 'store' ? 'on' : ''}" href="#store"><span>${ic('book')}</span>Store</a>
-<a href="#faq"><span>${ic('help')}</span>FAQ</a><a href="https://wa.me/${wa}" target="_blank" rel="noopener"><span>${ic('chat')}</span>Chat</a></div>` };
+<a href="#faq"><span>${ic('help')}</span>FAQ</a><a href="https://wa.me/${wa}" target="_blank" rel="noopener"><span>${ic('chat')}</span>Help</a></div>` };
 
 /* ---------- customer pages ---------- */
 function home() {
   const fe = B.filter(b => b.featured), be = B.filter(b => b.bestseller);
   return hd('BookNova') + `<div class="wrap"><div class="promo"><div class="pav">${ic('book', 30)}</div><div style="min-width:0">${E(C.banner.title)}<small>${E(C.banner.subtitle)}</small></div></div><div style="text-align:center"><a class="pill" href="https://wa.me/${ownerWa()}" target="_blank" rel="noopener">${ic('chat', 18)} Chat with BookNova</a></div>
-<div class="hero fade"><div class="stack">${heroArt()}</div><small>${greet()}</small><h1>Hi Reader</h1><p>Here is what’s new in your ebook library.</p><a class="btn dk" href="#store">Browse ebooks ${ic('arrow', 18)}</a></div><div class="trust"><span>${ic('lock', 15)} No signup</span><span>${ic('bolt', 15)} WhatsApp delivery</span><span>${ic('shield', 15)} Payment checked</span></div>
-<div class="grid" style="margin-top:18px"><div class="card"><div class="tile">${ic('book', 24)}</div><div class="num">${B.length}</div><div class="mut">Ebooks live</div></div><div class="card"><div class="tile">${ic('bolt', 24)}</div><div class="num">5 min</div><div class="mut">WhatsApp delivery</div></div></div>
-<div class="sec"><h2>Featured ebooks</h2><a href="#store">See all ›</a></div><div class="row">${fe.map(card).join('') || '<p class="mut">Nothing here yet.</p>'}</div>
+<div class="hero fade"><div class="stack">${heroArt()}</div><small>${greet()}</small><h1>Hi Reader</h1><p>Here is what’s new in your ebook library.</p><a class="btn dk" href="#store">Browse ebooks ${ic('arrow', 18)}</a></div><div class="trust"><span>${ic('lock', 15)} No signup</span><span>${ic('bolt', 15)} Instant download</span><span>${ic('shield', 15)} Payment checked</span></div>
+<div class="grid" style="margin-top:18px"><div class="card"><div class="tile">${ic('book', 24)}</div><div class="num">${B.length}</div><div class="mut">Ebooks live</div></div><div class="card"><div class="tile">${ic('bolt', 24)}</div><div class="num" style="font-size:30px">Instant</div><div class="mut">PDF download</div></div></div>
+<h2>How it works</h2><div class="steps3">${[['1', 'Choose', 'Pick the ebook you like.'], ['2', 'Pay securely', 'UPI, cards or netbanking.'], ['3', 'Download', 'Your PDF is ready instantly.']].map(x => `<div class="s3"><div class="n">${x[0]}</div><b>${x[1]}</b><div class="mut">${x[2]}</div></div>`).join('')}</div><div class="sec"><h2>Featured ebooks</h2><a href="#store">See all ›</a></div><div class="row">${fe.map(card).join('') || '<p class="mut">Nothing here yet.</p>'}</div>
 <div class="sec"><h2>Bestselling</h2><a href="#store">See all ›</a></div><div class="row">${be.map(card).join('') || '<p class="mut">Nothing here yet.</p>'}</div>
-<h2>Browse by category</h2><div class="chips">${[...new Set(B.map(b => b.category).filter(Boolean))].map(c => `<button class="chip" onclick="F.c='${E(c).replace(/'/g, '')}';location.hash='store'">${E(c)}</button>`).join('') || '<span class="mut">Coming soon</span>'}</div><h2>Why choose us</h2>${[['lock', 'No account needed', 'Order with just your name and WhatsApp number.'], ['shield', 'Checked by a person', 'Every payment is verified by hand before delivery.'], ['phone', 'PDF on WhatsApp', 'Your ebook arrives straight in your chat.']].map(x => `<div class="card" style="display:flex;gap:14px"><div class="tile" style="flex:none">${ic(x[0], 24)}</div><div><b>${x[1]}</b><div class="mut">${x[2]}</div></div></div>`).join('')}
-<h2>Customer reviews</h2><div class="row">${[['Riya S.', 'Clear and simple. I started my SIP the same week.'], ['Aman K.', 'हिंदी वाली बुक बहुत आसान है, पैसे वसूल।'], ['Neha P.', 'Got the PDF on WhatsApp within minutes.']].map(x => `<div class="card rv"><div class="stars">${ic('star', 18).repeat(5)}</div><p style="margin:8px 0">${x[1]}</p><b>${x[0]}</b></div>`).join('')}</div>
-<h2 id="faq">FAQ</h2><div class="card">${[['How do I get my ebook?', 'After we verify your payment, we send the PDF to your WhatsApp number.'], ['Do I need an account?', 'No. There is no signup or login for customers.'], ['How long does verification take?', 'Usually within a few hours. Message us on WhatsApp if you need help.'], ['What if my payment is rejected?', 'We tell you the reason on WhatsApp so you can fix it and pay again.']].map(x => `<details><summary>${x[0]}</summary><p>${x[1]}</p></details>`).join('')}</div>
+<h2>Browse by category</h2><div class="chips">${[...new Set(B.map(b => b.category).filter(Boolean))].map(c => `<button class="chip" onclick="F.c='${E(c).replace(/'/g, '')}';location.hash='store'">${E(c)}</button>`).join('') || '<span class="mut">Coming soon</span>'}</div><h2>Why choose us</h2>${[['lock', 'No account needed', 'Buy with just your name and mobile number.'], ['shield', 'Secure payment', 'Pay with UPI, card or netbanking through Razorpay.'], ['bolt', 'Instant PDF download', 'Your ebook is ready the moment your payment is done.']].map(x => `<div class="card" style="display:flex;gap:14px"><div class="tile" style="flex:none">${ic(x[0], 24)}</div><div><b>${x[1]}</b><div class="mut">${x[2]}</div></div></div>`).join('')}
+<h2>Customer reviews</h2><div class="row">${[['Riya S.', 'Clear and simple. I started my SIP the same week.'], ['Aman K.', 'हिंदी वाली बुक बहुत आसान है, पैसे वसूल।'], ['Neha P.', 'Paid and got the PDF in under a minute.']].map(x => `<div class="card rv"><div class="stars">${ic('star', 18).repeat(5)}</div><p style="margin:8px 0">${x[1]}</p><div style="display:flex;align-items:center;gap:10px"><span class="avs">${x[0][0]}</span><b>${x[0]}</b></div></div>`).join('')}</div>
+<h2 id="faq">FAQ</h2><div class="card">${[['How do I get my ebook?', 'Right after your payment succeeds, a Download button appears and your PDF opens. You also get a link to download it again anytime.'], ['Do I need an account?', 'No. There is no signup or login. Just your name and mobile number.'], ['Is my payment safe?', 'Yes. Payments are processed by Razorpay using UPI, cards or netbanking. We never see your card or bank details.'], ['What if money is deducted but I get no ebook?', 'Message us on WhatsApp with your Order ID or payment screenshot and we will fix it quickly.']].map(x => `<details><summary>${x[0]}</summary><p>${x[1]}</p></details>`).join('')}</div>
 ${help()}<p class="mut" style="text-align:center;margin:26px 0 6px;font-size:15px"><a href="#terms">Terms</a> · <a href="#privacy">Privacy</a> · <a href="#refund">Refund policy</a> · <a href="#contact">Contact</a></p><p class="mut" style="text-align:center;margin-top:6px">© BookNova · ${E(C.contact.email)} · WhatsApp +${ownerWa()}</p></div>` + nav('home');
 }
 const filt = () => B.filter(b => (F.c == 'All' || b.category == F.c) && (F.l == 'All' || b.language == F.l) && b.title.toLowerCase().includes(F.q.toLowerCase()));
 const gridH = () => { const l = filt(); return l.length ? l.map(card).join('') : '<div class="card" style="grid-column:1/-1">No ebooks match. Clear the filters or try another word.</div>' };
 function store() {
   const cats = ['All', ...new Set(B.map(b => b.category).filter(Boolean))];
-  return hd('Ebook store') + `<div class="wrap"><input placeholder="Search ebooks" value="${E(F.q)}" oninput="F.q=this.value;$('#gr').innerHTML=gridH();$('#cnt').textContent=filt().length+' ebooks'">
+  return hd('Ebook store') + `<div class="wrap"><div class="sbar">${ic('search', 20)}<input placeholder="Search ebooks" value="${E(F.q)}" oninput="F.q=this.value;$('#gr').innerHTML=gridH();$('#cnt').textContent=filt().length+' ebooks'"></div>
 <div class="chips">${cats.map(c => `<button class="chip ${F.c == c ? 'on' : ''}" onclick="F.c='${E(c).replace(/'/g, '')}';route()">${E(c)}</button>`).join('')}</div>
 <div class="chips">${['All', 'English', 'Hindi'].map(l => `<button class="chip ${F.l == l ? 'on' : ''}" onclick="F.l='${l}';route()">${l}</button>`).join('')}</div><p class="mut" id="cnt" style="margin:0 0 10px">${filt().length} ebooks</p><div id="gr" class="grid">${gridH()}</div></div>` + nav('store');
 }
@@ -169,13 +179,13 @@ function detail(id) {
   const b = B.find(x => x.id == id); if (!b) return store();
   return hd('Ebook details') + `<div class="wrap"><a class="mut" href="#store">‹ Back to store</a><div class="big fade">${cover(b)}</div>
 <h1 style="font-size:30px">${E(b.title)}</h1><div class="chips"><span class="chip">${E(b.language)}</span><span class="chip">${E(b.category)}</span><span class="chip">PDF</span></div><div style="margin:6px 0 14px">${price(b)}</div>
-<p class="mut" style="white-space:pre-line">${E(b.description)}</p><div class="trust"><span>${ic('bolt', 15)} WhatsApp delivery</span><span>${ic('lock', 15)} No signup</span><span>${ic('shield', 15)} Payment checked</span></div>${(b.contents || []).length ? `<div class="card"><b>What’s inside</b>${b.contents.map(c => `<div style="padding:8px 0;border-bottom:2px solid var(--line)">${ic('check', 16, 'ck')} ${E(c)}</div>`).join('')}</div>` : ''}
-${help()}</div><div class="buybar"><div><div class="mut" style="font-size:13px;line-height:1.1">Price</div><div class="pr" style="font-size:24px">${inr(fp(b))}</div></div><button class="btn" style="flex:1" onclick="buy('${b.id}')">Buy now</button></div>`;
+<p class="mut" style="white-space:pre-line">${E(b.description)}</p><div class="trust"><span>${ic('bolt', 15)} Instant download</span><span>${ic('lock', 15)} No signup</span><span>${ic('shield', 15)} Payment checked</span></div>${(b.contents || []).length ? `<div class="card"><b>What’s inside</b>${b.contents.map(c => `<div style="padding:8px 0;border-bottom:2px solid var(--line)">${ic('check', 16, 'ck')} ${E(c)}</div>`).join('')}</div>` : ''}
+<div class="card"><b>What you get</b>${['Instant PDF download after payment', 'A link to download again anytime', 'Secure payment with UPI, cards or netbanking'].map(t => `<div style="padding:8px 0;border-bottom:2px solid var(--line)">${ic('check', 16, 'ck')} ${t}</div>`).join('')}</div>${help()}</div><div class="buybar"><div><div class="mut" style="font-size:13px;line-height:1.1">Price</div><div class="pr" style="font-size:24px">${inr(fp(b))}</div></div><button class="btn" style="flex:1" onclick="buy('${b.id}')">Buy now</button></div>`;
 }
 function buy(id) {
   const b = B.find(x => x.id == id);
-  sheet(`<div class="steps"><i class="on"></i><i></i><i></i></div><h2 style="margin-top:0">Checkout</h2><label>Your name</label><input id="cn" placeholder="Full name"><label>WhatsApp number</label><input id="cw" inputmode="numeric" placeholder="10-digit mobile number"><label>Ebook</label><input value="${E(b.title)}" readonly><label>Price</label><input value="${inr(fp(b))}" readonly><label>Coupon code (optional)</label><input id="cc" placeholder="Enter code">
-<button class="btn" id="pb" style="width:100%" onclick="place('${id}')">Continue to payment</button><button class="btn g" style="width:100%;margin-top:12px" onclick="closeS()">Cancel</button>`);
+  sheet(`<div class="steps"><i class="on"></i><i></i><i></i></div><div class="card" style="display:flex;gap:12px;align-items:center;padding:12px"><div class="mc2">${cover(b)}</div><div style="min-width:0"><b>${E(b.title)}</b><div class="pr">${inr(fp(b))}</div></div></div><h2 style="margin-top:0">Your details</h2><label>Your name</label><input id="cn" placeholder="Full name"><label>WhatsApp number</label><input id="cw" inputmode="numeric" placeholder="10-digit mobile number"><label>Ebook</label><input value="${E(b.title)}" readonly><label>Price</label><input value="${inr(fp(b))}" readonly><label>Coupon code (optional)</label><input id="cc" placeholder="Enter code">
+<button class="btn" id="pb" style="width:100%" onclick="place('${id}')">Pay securely</button><button class="btn g" style="width:100%;margin-top:12px" onclick="closeS()">Cancel</button><p class="mut" style="text-align:center;font-size:13px;margin:14px 0 0">${ic('lock', 14)} Secure payment by Razorpay · UPI, cards, netbanking</p>`);
 }
 async function place(id) {
   const n = $('#cn').value.trim(), w = $('#cw').value.replace(/\D/g, '');
@@ -206,7 +216,7 @@ async function sub(id) {
   sheet(`<div class="steps"><i class="on"></i><i class="on"></i><i class="on"></i></div><div style="text-align:center"><div class="okc">${ic('clock', 34)}</div><h2>Pending verification</h2><p class="mut">Order ${E(id)} is submitted. We will check your payment and send the ebook on WhatsApp.</p><button class="btn" onclick="closeS();location.hash='home'">Back to home</button></div>`);
 }
 async function rzpPay(id, n, w, c) {
-  const reset = () => { const b = $('#pb'); if (b) { b.disabled = false; b.textContent = 'Continue to payment' } };
+  const reset = () => { const b = $('#pb'); if (b) { b.disabled = false; b.textContent = 'Pay securely' } };
   $('#pb').disabled = true; $('#pb').textContent = 'Please wait…';
   try {
     await loadRzp();
@@ -251,10 +261,18 @@ async function loadPublic() {
   const [e, s] = await Promise.all([sb.from('ebooks').select('*').eq('published', true).order('created_at', { ascending: false }), sb.from('site_settings').select('*')]);
   B = e.data || []; (s.data || []).forEach(r => C[r.key] = r.value);
 }
+function reveal() {
+  try {
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target) } }), { threshold: .06 });
+    document.querySelectorAll('.card:not(.bk),.sec,h2,.steps3').forEach(el => { el.classList.add('rvl'); io.observe(el) });
+    setTimeout(() => document.querySelectorAll('.rvl:not(.in)').forEach(e => e.classList.add('in')), 1800);
+  } catch (e) { }
+}
 function route() {
   const h = (location.hash || '#home').slice(1);
   app(h.startsWith('dl-') ? dlPage(h.slice(3)) : POL[h] ? polPage(h) : h.startsWith('book-') ? detail(h.slice(5)) : h == 'store' ? store() : home());
   if (h == 'faq') { const x = $('#faq'); x && x.scrollIntoView() }
+  reveal();
 }
 
 /* ---------- admin ---------- */
