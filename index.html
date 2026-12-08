@@ -104,6 +104,10 @@ const SB_KEY = 'sb_publishable_ycquP4nFOwhQuyLU7si3qQ_YxRbHtNB';
 /* ======================================================================== */
 const CFG_OK = !SB_URL.startsWith('PASTE') && !SB_KEY.startsWith('PASTE') && !!window.supabase;
 const sb = CFG_OK ? window.supabase.createClient(SB_URL, SB_KEY) : null;
+const RZP = true; // true = Razorpay auto-delivery. false = old manual UPI flow.
+const api = (a, body) => fetch(`${SB_URL}/functions/v1/bright-worker?action=${a}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+  .then(async r => { const d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.error || 'Something went wrong. Please try again.'); return d });
+const loadRzp = () => window.Razorpay ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://checkout.razorpay.com/v1/checkout.js'; s.onload = ok; s.onerror = () => no(new Error('Could not load the payment window. Check your internet and try again.')); document.head.appendChild(s) });
 const $ = s => document.querySelector(s);
 const E = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const inr = n => '₹' + Number(n || 0).toLocaleString('en-IN');
@@ -151,7 +155,7 @@ function home() {
 <h2>Browse by category</h2><div class="chips">${[...new Set(B.map(b => b.category).filter(Boolean))].map(c => `<button class="chip" onclick="F.c='${E(c).replace(/'/g, '')}';location.hash='store'">${E(c)}</button>`).join('') || '<span class="mut">Coming soon</span>'}</div><h2>Why choose us</h2>${[['lock', 'No account needed', 'Order with just your name and WhatsApp number.'], ['shield', 'Checked by a person', 'Every payment is verified by hand before delivery.'], ['phone', 'PDF on WhatsApp', 'Your ebook arrives straight in your chat.']].map(x => `<div class="card" style="display:flex;gap:14px"><div class="tile" style="flex:none">${ic(x[0], 24)}</div><div><b>${x[1]}</b><div class="mut">${x[2]}</div></div></div>`).join('')}
 <h2>Customer reviews</h2><div class="row">${[['Riya S.', 'Clear and simple. I started my SIP the same week.'], ['Aman K.', 'हिंदी वाली बुक बहुत आसान है, पैसे वसूल।'], ['Neha P.', 'Got the PDF on WhatsApp within minutes.']].map(x => `<div class="card rv"><div class="stars">${ic('star', 18).repeat(5)}</div><p style="margin:8px 0">${x[1]}</p><b>${x[0]}</b></div>`).join('')}</div>
 <h2 id="faq">FAQ</h2><div class="card">${[['How do I get my ebook?', 'After we verify your payment, we send the PDF to your WhatsApp number.'], ['Do I need an account?', 'No. There is no signup or login for customers.'], ['How long does verification take?', 'Usually within a few hours. Message us on WhatsApp if you need help.'], ['What if my payment is rejected?', 'We tell you the reason on WhatsApp so you can fix it and pay again.']].map(x => `<details><summary>${x[0]}</summary><p>${x[1]}</p></details>`).join('')}</div>
-${help()}<p class="mut" style="text-align:center;margin-top:26px">© BookNova · ${E(C.contact.email)} · WhatsApp +${ownerWa()}</p></div>` + nav('home');
+${help()}<p class="mut" style="text-align:center;margin:26px 0 6px;font-size:15px"><a href="#terms">Terms</a> · <a href="#privacy">Privacy</a> · <a href="#refund">Refund policy</a> · <a href="#contact">Contact</a></p><p class="mut" style="text-align:center;margin-top:6px">© BookNova · ${E(C.contact.email)} · WhatsApp +${ownerWa()}</p></div>` + nav('home');
 }
 const filt = () => B.filter(b => (F.c == 'All' || b.category == F.c) && (F.l == 'All' || b.language == F.l) && b.title.toLowerCase().includes(F.q.toLowerCase()));
 const gridH = () => { const l = filt(); return l.length ? l.map(card).join('') : '<div class="card" style="grid-column:1/-1">No ebooks match. Clear the filters or try another word.</div>' };
@@ -176,6 +180,7 @@ function buy(id) {
 async function place(id) {
   const n = $('#cn').value.trim(), w = $('#cw').value.replace(/\D/g, '');
   if (n.length < 2) return toast('Enter your name'); if (w.length < 10) return toast('Enter a valid WhatsApp number');
+  if (RZP) return rzpPay(id, n, w, $('#cc').value.trim());
   $('#pb').disabled = true;
   const { data, error } = await sb.rpc('create_order', { p_name: n, p_whatsapp: w, p_ebook_id: id, p_coupon: $('#cc').value.trim() || null });
   if (error) { $('#pb').disabled = false; return toast(error.message) }
@@ -200,13 +205,55 @@ async function sub(id) {
   if (error) { $('#sb').disabled = false; return toast(error.message) }
   sheet(`<div class="steps"><i class="on"></i><i class="on"></i><i class="on"></i></div><div style="text-align:center"><div class="okc">${ic('clock', 34)}</div><h2>Pending verification</h2><p class="mut">Order ${E(id)} is submitted. We will check your payment and send the ebook on WhatsApp.</p><button class="btn" onclick="closeS();location.hash='home'">Back to home</button></div>`);
 }
+async function rzpPay(id, n, w, c) {
+  const reset = () => { const b = $('#pb'); if (b) { b.disabled = false; b.textContent = 'Continue to payment' } };
+  $('#pb').disabled = true; $('#pb').textContent = 'Please wait…';
+  try {
+    await loadRzp();
+    const o = await api('create', { ebook_id: id, name: n, whatsapp: w, coupon: c });
+    const rz = new Razorpay({
+      key: o.key_id, amount: o.amount, currency: 'INR', name: 'BookNova', description: o.title, order_id: o.rzp_order_id,
+      prefill: { name: n, contact: '+' + wn(w) }, theme: { color: '#FBC21A' },
+      handler: async r => {
+        sheet(`<div style="text-align:center;padding:30px 0"><div class="okc">${ic('clock', 34)}</div><h2 style="margin-top:0">Confirming your payment…</h2><p class="mut">Please do not close this screen.</p></div>`);
+        try { const v = await api('verify', r); done(v.token, v.order_id) } catch (e) { fail(e.message, o.order_id) }
+      },
+      modal: { ondismiss: reset }
+    });
+    rz.on('payment.failed', x => { toast((x.error && x.error.description) || 'Payment failed'); reset() });
+    rz.open();
+  } catch (e) { reset(); toast(e.message) }
+}
+function done(token, oid) {
+  const link = location.origin + location.pathname.replace(/admin\/?$/, '') + '#dl-' + token;
+  sheet(`<div class="steps"><i class="on"></i><i class="on"></i><i class="on"></i></div><div style="text-align:center"><div class="okc">${ic('check', 34)}</div><h2 style="margin-top:0">Payment successful</h2><p class="mut">Order ${E(oid)}. Your ebook is ready.</p>
+<button class="btn w" id="dl" style="width:100%" onclick="getDl('${token}')">Download ebook</button>
+<p class="mut" style="font-size:14px;margin:16px 0 8px">Save this link to download again anytime:</p><div class="card" style="padding:12px;word-break:break-all;font-size:14px">${E(link)}</div>
+<button class="btn g sm" onclick="navigator.clipboard&&navigator.clipboard.writeText('${E(link)}');toast('Link copied')">Copy link</button> <button class="btn g sm" onclick="closeS()">Close</button></div>`);
+}
+function fail(m, oid) {
+  sheet(`<div style="text-align:center"><div class="okc">${ic('help', 34)}</div><h2 style="margin-top:0">Almost there</h2><p class="mut">${E(m)}</p><a class="btn w" target="_blank" rel="noopener" href="https://wa.me/${ownerWa()}?text=${encodeURIComponent('Hi BookNova, I paid but did not get my ebook. Order ID: ' + oid)}">Message us on WhatsApp</a><br><br><button class="btn g" onclick="closeS()">Close</button></div>`);
+}
+async function getDl(t) {
+  const b = $('#dl'); if (b) b.disabled = true;
+  try { const d = await api('download', { token: t }); const a = document.createElement('a'); a.href = d.url; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove() } catch (e) { toast(e.message) }
+  if (b) b.disabled = false;
+}
+const dlPage = t => hd('Download') + `<div class="wrap"><div class="card" style="text-align:center"><div class="okc">${ic('book', 34)}</div><h2 style="margin-top:0">Your ebook</h2><p class="mut">Tap the button to download your PDF.</p><button class="btn w" id="dl" onclick="getDl('${E(t)}')">Download ebook</button></div>${help()}</div>` + nav('home');
+const POL = {
+  terms: ['Terms & Conditions', ['BookNova sells digital ebooks in PDF format for personal learning.', 'Your purchase gives you a personal-use copy. Please do not resell, share publicly or upload the file elsewhere.', 'Our ebooks are educational. We do not promise any income or result. Your outcome depends on your own effort, skills and circumstances.', 'All prices are in Indian Rupees (INR) and may change without notice. By placing an order you agree to these terms.']],
+  privacy: ['Privacy Policy', ['We collect your name, WhatsApp number and order details only to process your order and send your ebook.', 'Payments are handled securely by Razorpay. We never see or store your card, UPI or bank details.', 'We do not sell or share your personal data with anyone, except as needed to complete your order or as required by law.', 'To ask us to delete your data, message us on WhatsApp.']],
+  refund: ['Refund & Cancellation Policy', ['Our ebooks are digital products delivered instantly after payment, so orders cannot be cancelled once the download link is delivered.', 'Refunds are not given for change of mind. If the file is corrupt, incorrect, or you did not receive it, message us on WhatsApp within 7 days with your Order ID and we will fix it or refund you.', 'Approved refunds go back to the original payment method and usually take 5 to 7 working days.']],
+  contact: ['Contact Us', []]
+};
+const polPage = k => hd(POL[k][0]) + `<div class="wrap"><div class="card"><h2 style="margin-top:0">${POL[k][0]}</h2>${POL[k][1].map(p => `<p class="mut">${E(p)}</p>`).join('')}${k == 'contact' ? `<p class="mut">WhatsApp: +${ownerWa()}</p>${C.contact.email ? `<p class="mut">Email: ${E(C.contact.email)}</p>` : ''}<p class="mut">We reply as soon as possible.</p>` : ''}</div>${help()}</div>` + nav('home');
 async function loadPublic() {
   const [e, s] = await Promise.all([sb.from('ebooks').select('*').eq('published', true).order('created_at', { ascending: false }), sb.from('site_settings').select('*')]);
   B = e.data || []; (s.data || []).forEach(r => C[r.key] = r.value);
 }
 function route() {
   const h = (location.hash || '#home').slice(1);
-  app(h.startsWith('book-') ? detail(h.slice(5)) : h == 'store' ? store() : home());
+  app(h.startsWith('dl-') ? dlPage(h.slice(3)) : POL[h] ? polPage(h) : h.startsWith('book-') ? detail(h.slice(5)) : h == 'store' ? store() : home());
   if (h == 'faq') { const x = $('#faq'); x && x.scrollIntoView() }
 }
 
@@ -245,8 +292,8 @@ ${bars('Daily sales', grp(p, r => r.created_at.slice(0, 10)).slice(0, 14))}${bar
 async function aOrd() {
   const { data } = await sb.from('orders').select('*, payment_submissions(*)').order('created_at', { ascending: false });
   window.OR = data || [];
-  return OR.map(o => { const s = (o.payment_submissions || [])[0], m = encodeURIComponent(`Hi ${o.customer_name}, your payment for Order ${o.id} is verified. Your ebook "${o.ebook_title}" is being sent to you now. Thank you for choosing BookNova!`);
-    return `<div class="card"><div style="display:flex;justify-content:space-between;gap:8px"><b>${E(o.id)}</b><span class="st ${o.status}">${LB[o.status]}</span></div><div>${E(o.customer_name)} · ${E(o.whatsapp)}</div><div class="mut">${E(o.ebook_title)} · ${inr(o.amount)}${o.coupon ? ' · ' + E(o.coupon) : ''}</div><div class="mut">UTR: ${E(s ? s.utr : '—')}</div><div class="mut">${new Date(o.created_at).toLocaleString()}</div>${o.reject_reason ? `<div>Rejected: ${E(o.reject_reason)}</div>` : ''}
+  return OR.map(o => { const s = (o.payment_submissions || [])[0], m = encodeURIComponent(`Hi ${o.customer_name}, your payment for Order ${o.id} is verified. Your ebook "${o.ebook_title}" is ready. Download it here: ${location.origin}/#dl-${o.download_token}\nThank you for choosing BookNova!`);
+    return `<div class="card"><div style="display:flex;justify-content:space-between;gap:8px"><b>${E(o.id)}</b><span class="st ${o.status}">${LB[o.status]}</span></div><div>${E(o.customer_name)} · ${E(o.whatsapp)}</div><div class="mut">${E(o.ebook_title)} · ${inr(o.amount)}${o.coupon ? ' · ' + E(o.coupon) : ''}</div><div class="mut">${o.payment_method == 'razorpay' ? 'Razorpay ' + E(o.razorpay_payment_id || '') : 'UTR: ' + E(s ? s.utr : '—')}</div><div class="mut">${new Date(o.created_at).toLocaleString()}</div>${o.reject_reason ? `<div>Rejected: ${E(o.reject_reason)}</div>` : ''}
 <textarea id="nt${o.id}" rows="2" placeholder="Internal note" style="margin-top:12px">${E(o.admin_notes)}</textarea>${o.status == 'pending_verification' ? `<input id="rs${o.id}" placeholder="Rejection reason (needed to reject)">` : ''}
 <div class="acts">${s ? `<button class="btn sm g" onclick="shot('${o.id}')">View screenshot</button>` : ''}<button class="btn sm g" onclick="upd('${o.id}',{admin_notes:$('#nt${o.id}').value})">Save note</button>
 ${o.status == 'pending_verification' ? `<button class="btn sm w" onclick="upd('${o.id}',{status:'approved',reject_reason:null})">Approve</button><button class="btn sm r" onclick="rej('${o.id}')">Reject</button>` : ''}
